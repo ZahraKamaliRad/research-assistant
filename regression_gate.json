@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "ownership": true,
+    "idempotency": true,
+    "embedding_revision": true,
+    "citations": true,
+    "log_redaction": true
+  },
+  "passed": 5,
+  "total": 5,
+  "status": "passed"
+}

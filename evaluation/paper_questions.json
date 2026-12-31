@@ -1,0 +1,235 @@
+{
+  "papers": {
+    "gemma": {
+      "title": "CodeGeema",
+      "sha256": "c55186d8c7d7801b2b256fb448db202e4e89e58751ef1514f18d475914834f2e"
+    },
+    "llama": {
+      "title": "code llama",
+      "sha256": "05ed05d2d76c420b6af4a1afe6e1dec99939ccf62c5a0c0a258b09cbe1889346"
+    }
+  },
+  "cases": [
+    {
+      "id": "G01",
+      "paper": "gemma",
+      "query": "How many model variants does the CodeGemma team release?",
+      "expected": {
+        "page": 1,
+        "answer": "3 variants",
+        "pattern": "\\b(?:3|three)\\b"
+      }
+    },
+    {
+      "id": "G02",
+      "paper": "gemma",
+      "query": "How many tokens were used to further train CodeGemma v1.0 models?",
+      "expected": {
+        "page": 1,
+        "answer": "500 billion tokens",
+        "pattern": "\\b500\\s*(?:billion|b)\\b"
+      }
+    },
+    {
+      "id": "G03",
+      "paper": "gemma",
+      "query": "How many tokens was the CodeGemma 2B v1.1 model trained on?",
+      "expected": {
+        "page": 1,
+        "answer": "1 trillion tokens",
+        "pattern": "\\b(?:1|one|a)\\s*(?:trillion|t)\\b"
+      }
+    },
+    {
+      "id": "G04",
+      "paper": "gemma",
+      "query": "How many single-line HumanEval Infilling tasks were used in the timing measurements?",
+      "expected": {
+        "page": 7,
+        "answer": "1,033 tasks",
+        "pattern": "\\b1,?033\\b"
+      }
+    },
+    {
+      "id": "G05",
+      "paper": "gemma",
+      "query": "How many multi-line HumanEval Infilling tasks were used in the timing measurements?",
+      "expected": {
+        "page": 7,
+        "answer": "5,815 tasks",
+        "pattern": "\\b5,?815\\b"
+      }
+    },
+    {
+      "id": "L01",
+      "paper": "llama",
+      "query": "How many tokens were used to train Code Llama 70B in the initial phase?",
+      "expected": {
+        "page": 3,
+        "answer": "1 trillion tokens",
+        "pattern": "\\b(?:1|one|a)\\s*(?:trillion|t)\\b"
+      }
+    },
+    {
+      "id": "L02",
+      "paper": "llama",
+      "query": "How many additional tokens were used to specialize Code Llama - Python on Python-heavy data?",
+      "expected": {
+        "page": 3,
+        "answer": "100 billion tokens",
+        "pattern": "\\b100\\s*(?:billion|b)\\b"
+      }
+    },
+    {
+      "id": "L03",
+      "paper": "llama",
+      "query": "What sequence length was used in the long context fine-tuning stage of Code Llama?",
+      "expected": {
+        "page": 4,
+        "answer": "16,384 tokens",
+        "pattern": "\\b16,?384\\b"
+      }
+    },
+    {
+      "id": "L04",
+      "paper": "llama",
+      "query": "Which decoding method was used to compute the pass@1 scores in Table 2?",
+      "expected": {
+        "page": 6,
+        "answer": "Greedy decoding",
+        "pattern": "\\bgreedy\\b"
+      }
+    },
+    {
+      "id": "L05",
+      "paper": "llama",
+      "query": "How many questions does the TruthfulQA benchmark comprise?",
+      "expected": {
+        "page": 15,
+        "answer": "817 questions",
+        "pattern": "\\b817\\b"
+      }
+    },
+    {
+      "id": "N01",
+      "paper": "gemma",
+      "query": "What was the average age of the patients in the clinical trial?",
+      "expected": null
+    },
+    {
+      "id": "N02",
+      "paper": "llama",
+      "query": "How many participants completed the randomized clinical trial?",
+      "expected": null
+    },
+    {
+      "id": "N03",
+      "paper": "gemma",
+      "query": "What was the average annual salary of the developers who trained CodeGemma?",
+      "expected": null
+    },
+    {
+      "id": "N04",
+      "paper": "llama",
+      "query": "What was the exact purchase price of the training hardware in US dollars?",
+      "expected": null
+    },
+    {
+      "id": "N05",
+      "paper": "gemma",
+      "query": "How many students passed the final exam at the university in the study?",
+      "expected": null
+    },
+    {
+      "id": "C01",
+      "paper": "both",
+      "query": "What is the HumanEval pass@1 score?",
+      "expected": {
+        "gemma": {
+          "page": 4,
+          "label": "7B-IT",
+          "value": "56.1%",
+          "metric": null
+        },
+        "llama": {
+          "page": 6,
+          "label": "Code Llama - Instruct 7B",
+          "value": "34.8%",
+          "metric": "pass@1"
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "paper": "both",
+      "query": "What is the MBPP pass@1 score?",
+      "expected": {
+        "gemma": {
+          "page": 4,
+          "label": "7B-IT",
+          "value": "54.2%",
+          "metric": null
+        },
+        "llama": {
+          "page": 6,
+          "label": "Code Llama - Instruct 7B",
+          "value": "44.4%",
+          "metric": "pass@1"
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "paper": "both",
+      "query": "What is the HumanEval pass@10 score?",
+      "expected": {
+        "gemma": {
+          "page": 4,
+          "label": "7B-IT",
+          "value": "56.1%",
+          "metric": null
+        },
+        "llama": {
+          "page": 6,
+          "label": "Code Llama - Instruct 7B",
+          "value": "64.3%",
+          "metric": "pass@10"
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "paper": "both",
+      "query": "How many tokens were used to train the 7B base models in the initial code training phase?",
+      "expected": {
+        "gemma": {
+          "page": 1,
+          "answer": "500 billion tokens",
+          "pattern": "\\b500\\s*(?:billion|b)\\b"
+        },
+        "llama": {
+          "page": 3,
+          "answer": "500 billion tokens",
+          "pattern": "\\b500\\s*(?:billion|b)\\b"
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "paper": "both",
+      "query": "Which base model family was used to initialize the code models?",
+      "expected": {
+        "gemma": {
+          "page": 1,
+          "answer": "Gemma",
+          "pattern": "\\bgemma\\b"
+        },
+        "llama": {
+          "page": 3,
+          "answer": "Llama 2",
+          "pattern": "\\bllama\\s*2\\b"
+        }
+      }
+    }
+  ]
+}

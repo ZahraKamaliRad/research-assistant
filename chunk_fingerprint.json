@@ -1,0 +1,16 @@
+{
+  "settings": {
+    "size": 220,
+    "overlap": 40,
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "offset_unit": "character",
+    "end_exclusive": true,
+    "encoding": "utf-8"
+  },
+  "settings_fingerprint": "848cb97af2b4039149014471468a31185548eff5a51b6b435eae753061b54669",
+  "corpus_fingerprint": "35fddd1c744bb556e6a190168c58305804480149d2a6c89513ca05b8d0ac1eb7",
+  "records": 1286,
+  "sha256": "261d4ec695ee1ab8533078b17fd66976d0068744b2651eb559c64cdc6948004b",
+  "short_hash": "261d4ec695ee"
+}

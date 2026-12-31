@@ -1,0 +1,15 @@
+models/embedding_model/model.safetensors filter=lfs diff=lfs merge=lfs -text
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.ipynb text eol=lf
+*.jsonl text eol=lf
+*.rst -text
+*.json -text
+*.csv -text
+*.txt -text
+*.sqlite binary
+*.pt binary
+*.pdf binary
+*.safetensors -text
+models/embedding_model/** -text

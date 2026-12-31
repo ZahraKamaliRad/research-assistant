@@ -1,0 +1,146 @@
+{
+  "split": {
+    "train": 30,
+    "dev": 30,
+    "test": 30
+  },
+  "metric_unit": {
+    "retrieval": "unique documents, macro mean per answerable dev query",
+    "answerability": "balanced accuracy over all dev queries",
+    "scale": "ratio from 0 to 1"
+  },
+  "config": {
+    "retrieval": {
+      "method": "dense",
+      "k": 3,
+      "rrf_constant": 60,
+      "chunk_size": 220,
+      "overlap": 40,
+      "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "index_fingerprint": "cfd440d378697cf0c351388356f948e27f246b191b8f162ddb0721c81a055547"
+    },
+    "answerability": {
+      "threshold": 0.3909567892551422,
+      "rule": "score >= threshold"
+    },
+    "selection_metric": "dev MRR@3",
+    "tie_break": [
+      "lexical",
+      "dense",
+      "hybrid"
+    ],
+    "corpus": "24 PEP documents",
+    "aggregation": "max_chunk_score_per_document",
+    "lexical": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "normalization": "l2"
+    },
+    "dense": "exact cosine",
+    "bootstrap": {
+      "seed": 20261015,
+      "resamples": 2000,
+      "percentiles": [
+        2.5,
+        97.5
+      ]
+    }
+  },
+  "config_hash": "8f5dc4f8a28ed342e95249b7ae0a06f81f95567274f11e89a910f36b8eb858a1",
+  "limitations": [
+    "Only 24 answerable and 6 unanswerable dev questions.",
+    "Related paraphrases across train and dev may reduce independence.",
+    "Document-level relevance does not establish passage-level support."
+  ],
+  "unsupported_claims": [
+    "The same accuracy is guaranteed on the hidden test set.",
+    "The generated answers are factually correct.",
+    "The results generalize to other domains or languages."
+  ],
+  "results": {
+    "dev": {
+      "answerable": 24,
+      "unanswerable": 6,
+      "metrics_at_3": {
+        "lexical": {
+          "Recall@3": 1.0,
+          "MRR@3": 0.875,
+          "nDCG@3": 0.9077324383928644
+        },
+        "dense": {
+          "Recall@3": 0.9583333333333334,
+          "MRR@3": 0.8888888888888888,
+          "nDCG@3": 0.9067441461309548
+        },
+        "hybrid": {
+          "Recall@3": 1.0,
+          "MRR@3": 0.8888888888888888,
+          "nDCG@3": 0.9176549589285763
+        }
+      },
+      "selected_method": "dense",
+      "sensitivity": {
+        "1": {
+          "Recall": 0.8333333333333334,
+          "MRR": 0.8333333333333334,
+          "nDCG": 0.8333333333333334
+        },
+        "3": {
+          "Recall": 0.9583333333333334,
+          "MRR": 0.8888888888888888,
+          "nDCG": 0.9067441461309548
+        },
+        "5": {
+          "Recall": 1.0,
+          "MRR": 0.8993055555555555,
+          "nDCG": 0.9246890027173462
+        }
+      },
+      "recall_at_3_errors": 1,
+      "recall_at_3_ci95": [
+        0.875,
+        1.0
+      ],
+      "balanced_accuracy": 1.0,
+      "dense_ablation": {
+        "query_ids": [
+          "QR-f2794ffc3f65a1db",
+          "QR-3787cb420b9a17f4",
+          "QR-7f7d70e37d05d482",
+          "QR-7c424eae2bbe7f79",
+          "QR-147a700a4acb0cf1",
+          "QR-c685767109090b97"
+        ],
+        "by_chunk_size": {
+          "110": {
+            "vectors": 3282,
+            "bytes": 5041152,
+            "metrics": [
+              1.0,
+              0.916667,
+              0.938488
+            ]
+          },
+          "220": {
+            "vectors": 1282,
+            "bytes": 1969152,
+            "metrics": [
+              1.0,
+              0.916667,
+              0.938488
+            ]
+          }
+        }
+      }
+    },
+    "test": {
+      "predictions": 30,
+      "accepted": 24,
+      "abstained": 6,
+      "gold": "hidden",
+      "metrics": null
+    }
+  }
+}

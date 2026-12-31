@@ -1,0 +1,5 @@
+{"correlation_id": "b8a8f89f187447438d3bc954798fb1d6", "step": "permission", "metadata": {"decision": "allow"}}
+{"correlation_id": "b8a8f89f187447438d3bc954798fb1d6", "step": "route", "metadata": {"route": "research", "confidence": 0.716556}}
+{"correlation_id": "b8a8f89f187447438d3bc954798fb1d6", "step": "research", "metadata": {"count": 3}}
+{"correlation_id": "b8a8f89f187447438d3bc954798fb1d6", "step": "generate", "metadata": {"mode": "rag"}}
+{"correlation_id": "b8a8f89f187447438d3bc954798fb1d6", "step": "validate", "metadata": {"valid": true}}

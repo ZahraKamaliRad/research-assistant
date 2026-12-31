@@ -1,0 +1,50 @@
+{
+  "steps": [
+    {
+      "name": "install",
+      "command": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ]
+    },
+    {
+      "name": "prepare",
+      "action": "Prepare isolated service, load local model and back up SQLite"
+    },
+    {
+      "name": "migrate",
+      "action": "Run the idempotent schema migration from the project notebook with foreign keys enabled"
+    },
+    {
+      "name": "test",
+      "action": "Run TestClient checks and regression gate, then check the migrated database"
+    },
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "body": {
+        "engine": "SQLite",
+        "status": "ok"
+      }
+    },
+    {
+      "name": "rollback",
+      "when": "failure_after_change",
+      "action": "Stop the candidate, restore the SQLite backup and previous service version, then recheck health"
+    }
+  ],
+  "on_failure": "stop",
+  "secrets": {
+    "source": "env",
+    "variables": [
+      "OIDC_CLIENT_SECRET"
+    ]
+  },
+  "live_deployment": false
+}

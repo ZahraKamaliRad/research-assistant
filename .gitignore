@@ -1,0 +1,15 @@
+.venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.runtime/
+.workbench/
+.cache/
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+.check_lab.py
+

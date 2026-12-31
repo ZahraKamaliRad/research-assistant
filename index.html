@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Assistant · My library</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      --canvas: #101318;
+      --sidebar: #161a21;
+      --surface: #1a1f28;
+      --raised: #232a35;
+      --border: #303744;
+      --text: #e7ebf2;
+      --muted: #a4afbf;
+      --accent: #a6bafb;
+      --accent-strong: #b6c7ff;
+      --selection: #272f46;
+      font: 16px/1.65 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background: var(--canvas);
+    }
+    body, h1, h2, p { margin: 0; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button, summary, label:has(input) { cursor: pointer; }
+    button { font-size: .9375rem; font-weight: 600; border: 0; padding: 9px 14px; border-radius: 9px; background: transparent; }
+    button:hover { background: var(--raised); }
+    button:disabled { opacity: .52; cursor: default; }
+    a, summary { color: var(--accent-strong); text-underline-offset: 4px; }
+    a:hover { color: #d3ddff; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .row, .brand, .actions, .scope, nav, .toolstrip, .file, .suggestions { display: flex; align-items: center; gap: 12px; }
+    .row, .actions, .toolstrip { justify-content: space-between; }
+    .layout { display: grid; grid-template-columns: clamp(270px, 23vw, 340px) minmax(0, 1fr); min-height: 100dvh; }
+    aside { background: var(--sidebar); padding: 25px 20px; border-right: 1px solid var(--border);
+      min-width: 0; height: 100dvh; position: sticky; top: 0; overflow-y: auto; }
+    .brand { font-size: 1.15rem; font-weight: 650; letter-spacing: -.4px; margin-bottom: 36px; }
+    .logo { display: grid; align-content: center; gap: 4px; width: 34px; height: 34px;
+      padding: 7px; background: var(--accent); border-radius: 10px; }
+    .logo i { background: #192139; height: 3px; border-radius: 2px; transform: skew(-18deg); }
+    .logo i:nth-child(2) { width: 76%; }
+    .logo i:nth-child(3) { width: 52%; }
+    .muted, .meta, #count { font-size: .875rem; color: var(--muted); }
+    h2 { font-size: 1.075rem; font-weight: 600; letter-spacing: -.25px; }
+    #count { min-width: 1.6rem; padding: 1px 7px; background: var(--raised); border-radius: 6px; text-align: center; }
+    .primary { color: #131b31; background: var(--accent); padding: 11px 22px; }
+    .primary:hover { background: #bdcbff; }
+    #add { margin: 16px 0 8px; width: 100%; }
+    #add span { font-size: 1.2rem; line-height: 1; margin-right: 5px; }
+    .search { margin: 24px 0 14px; position: relative; }
+    .search::before { content: ""; position: absolute; width: 11px; height: 11px; top: 15px; left: 15px;
+      border: 1.8px solid var(--muted); border-radius: 50%; pointer-events: none; }
+    .search::after { content: ""; position: absolute; width: 7px; height: 2px; background: var(--muted);
+      top: 29px; left: 25px; transform: rotate(45deg); pointer-events: none; }
+    #search, #compareQuery { display: block; width: 100%; border: 1px solid var(--border);
+      background: var(--canvas); padding: 11px 14px; border-radius: 9px; }
+    #search { font-size: .9375rem; padding-left: 40px; }
+    input::placeholder, textarea::placeholder { color: #95a0b2; opacity: 1; }
+    input[type=checkbox] { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; }
+    #list { padding: 0; margin: 5px 0 0; list-style: none; }
+    .file { width: 100%; padding: 12px 11px; text-align: left; border-radius: 9px;
+      overflow-wrap: anywhere; min-width: 0; font-size: .9375rem; line-height: 1.45; }
+    .file[aria-pressed=true], .choice:has(:checked) { color: var(--accent-strong); background: var(--selection); }
+    .file small { display: block; font-size: .8125rem; color: var(--muted); font-weight: 400; margin-top: 4px; }
+    .doc-icon { display: block; flex-shrink: 0; width: 17px; height: 21px; border: 1.5px solid #8794a7;
+      border-radius: 3px; position: relative; }
+    .doc-icon::before { content: ""; position: absolute; top: 6px; left: 3px; width: 8px; height: 1.5px;
+      background: currentColor; box-shadow: 0 4px currentColor; opacity: .7; }
+    .choice input { flex-shrink: 0; }
+    .choice:hover { background: var(--raised); }
+    main { min-width: 0; padding: 25px clamp(24px, 5vw, 78px) 55px; }
+    .toolstrip { border-bottom: 1px solid var(--border); padding-bottom: 19px; flex-wrap: wrap; }
+    nav { gap: 4px; background: var(--sidebar); padding: 4px; border: 1px solid var(--border); border-radius: 12px; }
+    nav button { color: var(--muted); padding: 8px 18px; font-size: .9375rem; }
+    nav button[aria-pressed=true] { color: var(--accent-strong); background: var(--selection); }
+    .local { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .875rem; }
+    .local::before { content: ""; display: block; width: 7px; height: 7px; border-radius: 50%; background: #86cbbb; }
+    .workspace { max-width: 880px; margin: 42px auto 0; }
+    main.comparing .workspace { max-width: 1300px; }
+    h1 { font-size: clamp(1.7rem, 3vw, 2.25rem); letter-spacing: -.95px; line-height: 1.3; font-weight: 600; }
+    .scope { flex-wrap: wrap; font-size: .9375rem; margin: 14px 0 22px; overflow-wrap: anywhere; }
+    .scope strong { font-weight: 500; }
+    .scope button, .scope a, #followup button { font-size: .875rem; padding: 4px 8px; }
+    .danger, #status.error { color: #ffabae; }
+    .composer, .answer, .welcome { border-radius: 16px; border: 1px solid var(--border);
+      background: var(--surface); padding: 22px; overflow-wrap: anywhere; }
+    .composer { border-color: #3b4658; }
+    .composer:focus-within { border-color: #889fdf; }
+    textarea { display: block; border: 0; outline: 0; padding: 0; width: 100%; resize: vertical;
+      background: transparent; font-size: 1.125rem; min-height: 110px; line-height: 1.7; }
+    .actions { padding-top: 15px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .actions label { display: flex; align-items: center; gap: 9px; font-size: .9375rem; }
+    .suggestions { flex-wrap: wrap; margin-top: 16px; gap: 8px; }
+    .suggestions button { font-size: .875rem; font-weight: 500; padding: 7px 12px;
+      color: #c3ccdc; border: 1px solid var(--border); border-radius: 20px; }
+    .suggestions button:hover { color: var(--accent-strong); border-color: #66779c; }
+    .welcome { margin-top: 24px; padding: 36px; text-align: center; }
+    .welcome p { color: var(--muted); margin: 10px 0 20px; }
+    #status { margin: 14px 0; overflow-wrap: anywhere; }
+    #status:empty { margin: 0; }
+    .answer { margin-top: 24px; }
+    .answer h2 { margin: 12px 0; }
+    .answer-text { white-space: pre-line; font-size: 1.125rem; line-height: 1.75; }
+    .citation { border-left: 3px solid #879ad8; background: var(--raised); border-radius: 8px; padding: 16px; margin-top: 16px; }
+    .source-name, summary { font-size: .9375rem; font-weight: 600; }
+    summary { margin-top: 8px; }
+    .excerpt { margin-top: 12px; white-space: pre-wrap; font-size: 1rem; line-height: 1.8; color: #ccd5e2; }
+    #followup { padding-bottom: 12px; }
+    .comparison-heading { margin-top: 18px; flex-wrap: wrap; }
+    #comparison label { display: block; margin: 24px 0 8px; font-size: .9375rem; font-weight: 600; }
+    #compareQuery { background: var(--surface); border-color: #3b4658; }
+    .score-list { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 6px 16px; }
+    .score-list dt, .score-list dd { margin: 0; }
+    .score-list dd { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .table-wrap { margin-top: 20px; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 1rem; }
+    th, td { padding: 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border);
+      overflow-wrap: anywhere; line-height: 1.7; }
+    thead th { background: var(--raised); font-size: .9375rem; color: #c9d8e2; }
+    tbody th { width: 17%; }
+    td a, td span { display: block; margin-top: 8px; font-size: .9375rem; }
+    tr:last-child > * { border-bottom: none; }
+    main.comparing { padding-inline: 3%; }
+    @media (max-width: 1150px) {
+      table, tbody, tr, td, tbody th { display: block; width: 100%; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      tbody th { background: var(--raised); font-size: 1.0625rem; }
+      td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 6px;
+        color: var(--muted); font-size: .875rem; font-weight: 600; }
+      tr:last-child > * { border-bottom: 1px solid var(--border); }
+      tr:last-child > :last-child { border-bottom: none; }
+    }
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { padding: 16px 20px; height: auto; position: static; border: 0; border-bottom: 1px solid var(--border); }
+      .brand { margin: 0; font-size: 1rem; }
+      .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      #add { width: auto; margin: 0; padding: 8px 12px; }
+      .library-head { margin: 14px 0 0; }
+      #files { margin-top: 10px; }
+      .search { margin: 0 0 8px; }
+      #list { max-height: 160px; overflow-y: auto; }
+      .file { padding: 9px 11px; }
+      main, main.comparing { padding: 18px 20px 36px; }
+      .workspace { margin-top: 24px; }
+      .toolstrip { padding-bottom: 14px; }
+      .local { font-size: .8125rem; }
+      .composer, .answer { padding: 17px; }
+    }
+    @media (max-width: 490px) {
+      .local { display: none; }
+      nav { width: 100%; }
+      nav button { flex: 1; }
+      .actions { align-items: stretch; flex-direction: column; }
+      .brand { font-size: .9375rem; gap: 7px; }
+      #add { font-size: .8125rem; }
+      .logo { width: 28px; height: 28px; }
+      .sidebar-top { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside aria-label="Document library">
+      <div class="sidebar-top">
+        <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Research Assistant</div>
+        <button class="primary" id="add"><span aria-hidden="true">+</span> Add documents</button>
+      </div>
+      <input id="upload" type="file" accept=".pdf,.txt" multiple hidden>
+      <div class="row library-head">
+        <h2>My library</h2>
+        <span id="count" class="muted"></span>
+      </div>
+      <div id="files" hidden>
+        <div class="search"><input id="search" type="search" placeholder="Find a document" aria-label="Find a document"></div>
+        <button id="all" class="file" aria-pressed="true">All documents</button>
+        <ul id="list"></ul>
+      </div>
+    </aside>
+    <main>
+      <div class="toolstrip">
+        <nav aria-label="Workspace">
+          <button id="askMode" aria-pressed="true">Ask</button>
+          <button id="compareMode" aria-pressed="false">Compare</button>
+        </nav>
+        <span class="local">Local library</span>
+      </div>
+      <div class="workspace">
+        <h1 id="heading">Ask your documents</h1>
+        <div id="status" role="status" aria-live="polite"></div>
+      <section id="comparison" hidden>
+        <label for="compareQuery">Comparison question (optional)</label>
+        <input id="compareQuery" type="text" maxlength="1000" placeholder="What is the HumanEval pass@1 score?">
+        <div class="row comparison-heading">
+          <p id="selection" class="muted"></p>
+          <button class="primary" id="compare" disabled>Compare</button>
+        </div>
+        <div id="table" class="table-wrap" hidden></div>
+      </section>
+      <section id="welcome" class="welcome">
+        <h2>Add your first paper</h2>
+        <p>Upload an English PDF or text file up to 20 MB.</p>
+        <button class="primary" id="choose">Choose files</button>
+      </section>
+      <div id="study" hidden>
+        <div class="scope">
+          <span class="muted">Searching</span><strong id="scope"></strong>
+          <a id="open" target="_blank" rel="noopener noreferrer">Open</a>
+          <button id="replace">Replace</button>
+          <button id="remove" class="danger">Delete</button>
+        </div>
+        <form id="form" class="composer">
+          <div id="followup" class="muted" hidden>Following up on the last question <button type="button" id="reset">Start fresh</button></div>
+          <textarea id="query" aria-label="Question" placeholder="Ask a question about your papers…" minlength="3" maxlength="1000" required></textarea>
+          <div class="actions">
+            <label><input id="ai" type="checkbox" checked>Answer with local AI</label>
+            <button type="submit" class="primary" id="ask">Ask</button>
+          </div>
+        </form>
+        <div class="suggestions" id="suggestions">
+          <button type="button" data-question="What are the main findings of this paper?">Main findings</button>
+          <button type="button" data-question="What research method did the authors use?">Research method</button>
+          <button type="button" data-question="What limitations do the authors describe?">Limitations</button>
+        </div>
+        <section id="result" aria-live="polite" hidden></section>
+      </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    const byId = id => document.getElementById(id);
+    const result = byId("result");
+    const fileInput = byId("upload");
+    let documents = [], selected = null, replacing = null, previous = null;
+    let pending = false;
+    let comparing = false;
+    const chosen = new Set();
+    function show(parent, tag, text, className = "") {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      element.className = className;
+      parent.append(element);
+      return element;
+    }
+    function status(text, error = false) {
+      byId("status").textContent = text;
+      byId("status").className = error ? "error" : "muted";
+    }
+    function busy(value) {
+      pending = value;
+      for (const id of ["askMode", "ask", "add", "choose", "replace", "remove", "all", "query", "compareQuery"]) byId(id).disabled = value;
+      for (const item of byId("list").querySelectorAll("button, input")) item.disabled = value;
+      byId("compareMode").disabled = value || documents.length < 2;
+      byId("compare").disabled = value || chosen.size < 2;
+      for (const item of byId("suggestions").querySelectorAll("button")) item.disabled = value;
+    }
+    async function request(url, options = {}) {
+      const reply = await fetch(url, options);
+      if (reply.status === 204) return;
+      const data = await reply.json();
+      if (!reply.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Check the file or question.");
+      return data;
+    }
+    function sourceLink(id, page) {
+      return "/library/documents/" + encodeURIComponent(id) + "/content" + (page ? "#page=" + page : "");
+    }
+    function renderList() {
+      const list = byId("list");
+      list.replaceChildren();
+      const filter = byId("search").value.trim().toLowerCase();
+      for (const doc of documents) {
+        if (!doc.title.toLowerCase().includes(filter)) continue;
+        const item = show(list, "li", "");
+        if (comparing) {
+          const label = show(item, "label", "", "file choice");
+          const box = document.createElement("input");
+          box.type = "checkbox";
+          box.checked = chosen.has(doc.id);
+          box.disabled = pending;
+          label.append(box);
+          show(label, "span", doc.title);
+          box.onchange = () => {
+            if (box.checked && chosen.size >= 10) {
+              box.checked = false;
+              status("Select up to 10 documents.", true);
+              return;
+            }
+            if (box.checked) chosen.add(doc.id);
+            else chosen.delete(doc.id);
+            updateSelection();
+          };
+          continue;
+        }
+        const entry = show(item, "button", "", "file");
+        show(entry, "span", "", "doc-icon").setAttribute("aria-hidden", "true");
+        const label = show(entry, "span", doc.title);
+        entry.setAttribute("aria-pressed", String(selected === doc.id));
+        entry.disabled = pending;
+        const detail = doc.filename.toLowerCase().endsWith(".pdf") ? "PDF · " + doc.pages + " pages" : "Text";
+        show(label, "small", detail + (doc.skipped ? " · " + doc.skipped + " unreadable" : ""));
+        entry.onclick = () => select(doc.id);
+      }
+    }
+    function select(id) {
+      comparing = false;
+      chosen.clear();
+      byId("comparison").hidden = true;
+      byId("all").hidden = false;
+      byId("compareMode").setAttribute("aria-pressed", "false");
+      byId("askMode").setAttribute("aria-pressed", "true");
+      byId("compareMode").disabled = documents.length < 2;
+      byId("compareMode").title = documents.length < 2 ? "Add at least two documents to compare" : "";
+      byId("heading").textContent = "Ask your documents";
+      document.querySelector("main").classList.remove("comparing");
+      const doc = documents.find(item => item.id === id);
+      selected = doc ? doc.id : null;
+      previous = null;
+      byId("followup").hidden = true;
+      byId("files").hidden = byId("study").hidden = !documents.length;
+      byId("welcome").hidden = !!documents.length;
+      byId("all").setAttribute("aria-pressed", String(!selected));
+      byId("scope").textContent = doc ? doc.title : "All documents";
+      for (const key of ["open", "replace", "remove"]) byId(key).hidden = !doc;
+      if (doc) byId("open").href = sourceLink(doc.id);
+      result.replaceChildren();
+      result.hidden = true;
+      byId("suggestions").hidden = false;
+      status("");
+      renderList();
+    }
+    function updateSelection() {
+      byId("selection").textContent = chosen.size + " selected · Choose 2–10 documents";
+      byId("compare").disabled = chosen.size < 2 || pending;
+      byId("table").hidden = true;
+      byId("table").replaceChildren();
+      status("");
+    }
+    byId("askMode").onclick = () => {
+      if (comparing) select(selected);
+    };
+    byId("compareMode").onclick = () => {
+      if (comparing || documents.length < 2) return;
+      comparing = true;
+      byId("compareMode").setAttribute("aria-pressed", "true");
+      byId("askMode").setAttribute("aria-pressed", "false");
+      byId("heading").textContent = "Compare papers";
+      document.querySelector("main").classList.add("comparing");
+      byId("study").hidden = byId("all").hidden = true;
+      byId("comparison").hidden = false;
+      byId("search").value = "";
+      if (selected) chosen.add(selected);
+      updateSelection();
+      renderList();
+    };
+    function showComparison(rows) {
+      const wrapper = byId("table");
+      wrapper.replaceChildren();
+      const table = show(wrapper, "table", "");
+      const header = table.createTHead().insertRow();
+      const columns = [["method", "Research method"]];
+      if (rows.some(row => row.sample_size)) columns.push(["sample_size", "Sample size"]);
+      if (rows.some(row => row.training_data)) columns.push(["training_data", "Training data"]);
+      if (rows.some(row => row.evaluation_set)) columns.push(["evaluation_set", "Evaluation set"]);
+      columns.push(["finding", "Main finding"]);
+      for (const title of ["Paper", ...columns.map(column => column[1])]) {
+        show(header, "th", title).scope = "col";
+      }
+      const body = table.createTBody();
+      for (const row of rows) {
+        const tr = body.insertRow();
+        const paper = show(tr, "th", row.title);
+        paper.scope = "row";
+        if (row.skipped) show(paper, "small", row.skipped + " unreadable pages", "muted");
+        for (const [key, label] of columns) {
+          const cell = tr.insertCell();
+          cell.dataset.label = label;
+          const evidence = row[key];
+          if (!evidence) {
+            show(cell, "span", "No match found", "muted");
+            continue;
+          }
+          show(cell, "p", evidence.text);
+          const link = show(cell, "a", evidence.page ? "Page " + evidence.page : "Open document");
+          link.href = sourceLink(row.id, evidence.page);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+      }
+      wrapper.hidden = false;
+      status("Selected excerpts from each paper. Check the linked pages for context.");
+    }
+    function showQuestionResults(rows) {
+      const wrapper = byId("table");
+      wrapper.replaceChildren();
+      const table = show(wrapper, "table", "", "question-results");
+      const header = table.createTHead().insertRow();
+      for (const label of ["Paper", "Answer and evidence"]) show(header, "th", label).scope = "col";
+      const body = table.createTBody();
+      for (const row of rows) {
+        const tr = body.insertRow();
+        show(tr, "th", row.title).scope = "row";
+        const cell = tr.insertCell();
+        if (row.mode === "table") {
+          const source = row.table;
+          show(cell, "strong", source.heading + (source.metric ? " · " + source.metric : ""));
+          if (source.choices.length) {
+            show(cell, "p", "Choose a metric: " + source.choices.join(", ") + ".");
+          } else {
+            if (!source.metric) show(cell, "p", "The table does not specify the metric.", "muted");
+            const list = show(cell, "dl", "", "score-list");
+            for (const value of source.values) {
+              show(list, "dt", value.label);
+              show(list, "dd", value.value);
+            }
+          }
+          const link = show(cell, "a", "Page " + source.page);
+          link.href = sourceLink(row.id, source.page);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        } else if (row.mode === "no_match") {
+          show(cell, "p", "No supporting passage found.", "muted");
+        } else {
+          show(cell, "p", row.answer || "Matching passages", "answer-text");
+          for (const source of row.sources) {
+            const link = show(cell, "a", source.page ? "Page " + source.page : "Open document");
+            link.href = sourceLink(row.id, source.page);
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            const detail = show(cell, "details", "");
+            detail.open = !row.answer;
+            show(detail, "summary", "Read the passage");
+            show(detail, "p", source.content, "excerpt");
+          }
+        }
+      }
+      wrapper.hidden = false;
+      const metrics = rows.map(row => row.table?.metric?.toLowerCase());
+      const comparable = metrics.every(metric => metric && metric === metrics[0]);
+      status(rows.some(row => row.table) && !comparable
+        ? "The papers do not confirm the same metric. Check the page links before comparing scores."
+        : "Check the cited pages for context.");
+    }
+    byId("compareQuery").oninput = updateSelection;
+    byId("compareQuery").onkeydown = event => {
+      if (event.key === "Enter") byId("compare").click();
+    };
+    byId("compare").onclick = async () => {
+      if (pending || chosen.size < 2) return;
+      const query = byId("compareQuery").value.trim();
+      if (query && query.length < 3) return status("Please enter a longer question.", true);
+      busy(true);
+      status("Finding evidence in each paper…");
+      try {
+        const rows = await request("/library/compare", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({document_ids: [...chosen], query: query || null})
+        });
+        if (query) showQuestionResults(rows);
+        else showComparison(rows);
+      } catch (error) { status(error.message, true); }
+      finally { busy(false); }
+    };
+    async function refresh(id = null) {
+      documents = await request("/library/documents");
+      byId("count").textContent = documents.length;
+      select(id);
+    }
+    function pick(replace = false) {
+      replacing = replace ? selected : null;
+      fileInput.multiple = !replace;
+      fileInput.click();
+    }
+    byId("add").onclick = byId("choose").onclick = () => pick();
+    byId("replace").onclick = () => pick(true);
+    byId("all").onclick = () => select(null);
+    byId("search").oninput = renderList;
+    fileInput.onchange = async () => {
+      const files = Array.from(fileInput.files);
+      fileInput.value = "";
+      if (!files.length) return;
+      busy(true);
+      const messages = [];
+      let last = selected, failed = false;
+      for (const file of files) {
+        status("Reading and indexing " + file.name + "…");
+        const formData = new FormData();
+        formData.append("file", file);
+        try {
+          const url = "/library/documents" + (replacing ? "?replace_id=" + encodeURIComponent(replacing) : "");
+          const doc = await request(url, {method: "POST", body: formData});
+          last = doc.id;
+          messages.push(doc.title + (doc.duplicate ? " is already in your library." : " is ready.") +
+            (doc.skipped ? " Skipped " + doc.skipped + " unreadable pages." : ""));
+        } catch (error) {
+          failed = true;
+          messages.push(file.name + " · " + error.message);
+        }
+      }
+      try {
+        await refresh(files.length === 1 ? last : null);
+        status(messages.join(" "), failed);
+      } catch (error) { status(error.message, true); }
+      finally { busy(false); }
+    };
+    byId("remove").onclick = async () => {
+      if (!selected || !confirm("Delete “" + byId("scope").textContent + "” from your library?")) return;
+      busy(true);
+      try {
+        await request("/library/documents/" + encodeURIComponent(selected), {method: "DELETE"});
+        await refresh();
+        status("Document removed.");
+      } catch (error) { status(error.message, true); }
+      finally { busy(false); }
+    };
+    byId("reset").onclick = () => {
+      previous = null;
+      byId("followup").hidden = true;
+      byId("query").focus();
+    };
+    for (const prompt of byId("suggestions").querySelectorAll("button")) {
+      prompt.onclick = () => {
+        byId("query").value = prompt.dataset.question;
+        byId("query").focus();
+      };
+    }
+    byId("form").onsubmit = async event => {
+      event.preventDefault();
+      if (pending) return;
+      const query = byId("query").value.trim();
+      if (query.length < 3) return status("Please enter a longer question.", true);
+      const explain = byId("ai").checked;
+      busy(true);
+      status(explain ? "Finding passages and preparing an answer…" : "Searching your library…");
+      try {
+        const response = await request("/library/ask", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({query, document_id: selected, previous_question: previous, explain})
+        });
+        result.hidden = false;
+        byId("suggestions").hidden = true;
+        const card = show(result, "article", "", "answer");
+        result.prepend(card);
+        show(card, "p", query, "muted").dir = "auto";
+        if (response.mode === "no_match") {
+          show(card, "h2", "No supporting passage found");
+          show(card, "p", "Try another question or search all documents.");
+        } else {
+          show(card, "h2", response.answer ? "Answer" : "Relevant passages");
+          if (response.answer) show(card, "p", response.answer, "answer-text").dir = "auto";
+          if (explain && response.mode === "passages") show(card, "p", "Local AI unavailable. Showing matching passages.", "muted");
+          for (const source of response.sources) {
+            const citation = show(card, "div", "", "citation");
+            const label = source.title + (source.page ? " · Page " + source.page : "");
+            const link = show(citation, "a", label, "source-name");
+            link.href = sourceLink(source.id, source.page);
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            const details = show(citation, "details", "");
+            details.open = !response.answer;
+            show(details, "summary", "Read the passage");
+            show(details, "p", source.content, "excerpt").dir = "auto";
+          }
+          previous = query;
+          byId("followup").hidden = false;
+        }
+        byId("query").value = "";
+        status("");
+      } catch (error) { status(error.message, true); }
+      finally { busy(false); }
+    };
+    refresh().catch(error => status(error.message, true));
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+{
+  "model": "Four-class neural router",
+  "data": {
+    "source": "data/05_Router/requests.csv",
+    "synthetic": true,
+    "split_by": "template_group",
+    "shared_groups": 0,
+    "sizes": {
+      "train": 320,
+      "dev": 80,
+      "test": 80
+    }
+  },
+  "language": "English synthetic software research requests",
+  "classes": [
+    "history",
+    "research",
+    "both",
+    "unsupported"
+  ],
+  "encoder": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "frozen": true,
+    "dimension": 384,
+    "normalized": true
+  },
+  "network": {
+    "hidden": 64,
+    "activation": "ReLU",
+    "dropout": 0.1,
+    "output": 4
+  },
+  "training": {
+    "seed": 20261015,
+    "optimizer": "AdamW",
+    "learning_rate": 0.003,
+    "batch_size": 32,
+    "patience": 10,
+    "best_epoch": 4
+  },
+  "metrics": {
+    "dev_macro_f1": 0.8076923076923077,
+    "test_accuracy": 0.8625,
+    "test_macro_f1": 0.8524332810047096,
+    "confusion_matrix": [
+      [
+        19,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        20,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        20,
+        0
+      ],
+      [
+        0,
+        9,
+        1,
+        10
+      ]
+    ]
+  },
+  "fallback": {
+    "threshold": 0.7,
+    "below_threshold": "clarify"
+  },
+  "inappropriate_use": [
+    "Authorization or security decisions",
+    "Unvalidated languages or domains",
+    "Production routing without evaluation on real requests"
+  ],
+  "artifacts": {
+    "weights": "router_weights.pt",
+    "classes": "router_classes.json",
+    "weights_sha256": "61e3e85977a23993f0b30ea2dde5ad4c1fc100f10134db2d4ddaa7ed7718155c"
+  }
+}
